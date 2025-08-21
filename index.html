@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>互動式計畫書：數位啦啦隊</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Harmony -->
+    <!-- Application Structure Plan: 採用儀表板佈局，左側為固定導覽列，右側為內容顯示區。此結構將一份線性的商業報告，轉化為一個主題式、非線性的探索體驗。使用者（如投資人、合作夥伴）可依據自身興趣，快速跳轉至「商業模式」、「產品藍圖」或「關鍵指標」等核心章節，而非被動地從頭閱讀。這種以任務為導向的設計，能顯著提升資訊獲取效率與使用者體驗，更符合現代商業溝通的節奏。 -->
+    <!-- Visualization & Content Choices: 1. KPI -> Chart.js 環圈圖 -> 互動目標 -> 數據儀表板化，直觀呈現目標達成率。 2. 發展路線圖 -> HTML/CSS 時間軸 -> 階段性目標 -> 點擊切換內容，清晰展示各階段任務，節省版面。 3. 商業模式 -> HTML/CSS 流程圖 -> 價值鏈 -> 以視覺化流程圖呈現上中下游關係，易於理解。 4. 風險評估 -> HTML/CSS 卡片 -> 風險管理 -> 直接展示所有風險與對策，一目了然。 5. 合作夥伴 -> HTML/CSS 卡片網格 -> 生態系 -> 以卡片形式分類展示，結構清晰。所有選擇均為強化互動、提升資訊傳遞效率，並確認不使用 SVG/Mermaid。 -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FDFBF6;
+            color: #4F4A45;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .nav-link.active {
+            background-color: #F8F1E9;
+            border-left-color: #A95C44;
+            color: #A95C44;
+            font-weight: 700;
+        }
+        .nav-link:hover {
+            background-color: #F8F1E9;
+            border-left-color: #DDCDBE;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+                max-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="flex min-h-screen">
+        <aside class="w-64 bg-[#F8F1E9] p-6 hidden md:flex flex-col flex-shrink-0">
+            <h1 class="text-2xl font-bold text-[#A95C44] mb-8">數位啦啦隊計畫</h1>
+            <nav id="desktop-nav" class="flex flex-col space-y-2">
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-4 md:p-10 overflow-y-auto">
+            <div class="md:hidden mb-4">
+                <select id="mobile-nav" class="w-full p-2 border rounded-lg bg-white shadow">
+                </select>
+            </div>
+
+            <div id="content-container">
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const appData = {
+                sections: [
+                    { id: 'overview', title: '計畫總覽', icon: '📊' },
+                    { id: 'business_model', title: '商業模式', icon: '💼' },
+                    { id: 'product_roadmap', title: '產品與路線圖', icon: '🚀' },
+                    { id: 'ecosystem', title: '生態系夥伴', icon: '🤝' },
+                    { id: 'risk_assessment', title: '風險評估', icon: '⚠️' },
+                    { id: 'kpis', title: '關鍵績效指標', icon: '🎯' },
+                    { id: 'action_plan', title: '下一步行動', icon: '🗺️' },
+                ],
+                content: {
+                    overview: `
+                        <h2 class="text-3xl font-bold text-[#A95C44] mb-4">計畫總覽</h2>
+                        <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                            <h3 class="font-bold text-xl mb-2">市場前言：從棒球到電競的娛樂再定義</h3>
+                            <p class="text-gray-600">我們觀察到，啦啦隊文化在職業棒球領域已取得巨大成功，有效提升了比賽在非激烈對抗期間的觀賞性。同樣的機會點也存在於電競領域，賽事中充滿的暫停、中場休息等時段，是觀眾流失的高風險時刻。本計畫旨在將此成功模式，透過數位化與AI技術，無縫移植到電競直播生態中，解決產業痛點，並開創全新營收渠道。</p>
+                        </div>
+                        <h3 class="text-2xl font-semibold mb-4">核心價值主張</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h4 class="font-bold text-xl mb-2">對賽事方/戰隊</h4>
+                                <p class="text-gray-600">以低成本、高彈性的方式，豐富直播內容，提升粉絲黏著度。</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h4 class="font-bold text-xl mb-2">對品牌贊助商</h4>
+                                <p class="text-gray-600">提供全新的互動廣告形式，將衣著、動作化為動態廣告，實現更自然的品牌植入。</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h4 class="font-bold text-xl mb-2">對 IP 權利方</h4>
+                                <p class="text-gray-600">開拓電競領域的全新變現管道，擴大 IP 影響力。</p>
+                            </div>
+                        </div>
+                    `,
+                    business_model: `
+                        <h2 class="text-3xl font-bold text-[#A95C44] mb-6">商業模式</h2>
+                        <div class="space-y-8">
+                            <div>
+                                <h3 class="text-2xl font-semibold mb-4">權利整合與授權框架</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 text-center items-center">
+                                    <div class="bg-white p-6 rounded-xl shadow-md flex flex-col items-center justify-center h-full">
+                                        <span class="text-3xl mb-2">上游</span>
+                                        <h4 class="font-bold text-lg">權利取得</h4>
+                                        <p class="text-sm text-gray-500 mt-1">與球團/經紀公司簽訂主授權合約與成員同意書</p>
+                                    </div>
+                                    <div class="text-3xl text-[#A95C44] font-bold">→</div>
+                                    <div class="bg-white p-6 rounded-xl shadow-md flex flex-col items-center justify-center h-full">
+                                        <span class="text-3xl mb-2">中游</span>
+                                        <h4 class="font-bold text-lg">平台整合</h4>
+                                        <p class="text-sm text-gray-500 mt-1">建立數位 IP 權利池，製作標準化賽季包</p>
+                                    </div>
+                                    <div class="text-3xl text-[#A95C44] font-bold">→</div>
+                                    <div class="bg-white p-6 rounded-xl shadow-md flex flex-col items-center justify-center h-full">
+                                        <span class="text-3xl mb-2">下游</span>
+                                        <h4 class="font-bold text-lg">市場授權</h4>
+                                        <p class="text-sm text-gray-500 mt-1">向戰隊/聯賽/品牌，提供賽季包訂閱服務</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold mb-4">多元營收模式</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-white p-4 rounded-xl shadow-md"><h4 class="font-bold">主要營收</h4><p class="text-gray-600">賽季訂閱費</p></div>
+                                    <div class="bg-white p-4 rounded-xl shadow-md"><h4 class="font-bold">加值營收</h4><p class="text-gray-600">功能升級、活動加購</p></div>
+                                    <div class="bg-white p-4 rounded-xl shadow-md"><h4 class="font-bold">品牌合作</h4><p class="text-gray-600">聯名外觀、冠名動作、主題日、互動掉寶</p></div>
+                                    <div class="bg-white p-4 rounded-xl shadow-md"><h4 class="font-bold">粉絲經濟分成</h4><p class="text-gray-600">直播打賞、虛擬禮物收益分成</p></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold mb-4">長期 IP 策略演進</h3>
+                                <div class="flex flex-col md:flex-row justify-between space-y-4 md:space-y-0 md:space-x-4">
+                                    <div class="flex-1 bg-white p-4 rounded-xl shadow-md text-center">
+                                        <div class="text-lg font-bold text-[#A95C44]">第一階段</div>
+                                        <p class="font-semibold mt-1">市場切入期</p>
+                                        <p class="text-sm text-gray-500 mt-1">與現有知名啦啦隊合作，建立市場標竿。</p>
+                                    </div>
+                                    <div class="flex-1 bg-white p-4 rounded-xl shadow-md text-center">
+                                        <div class="text-lg font-bold text-[#A95C44]">第二階段</div>
+                                        <p class="font-semibold mt-1">市場擴張期</p>
+                                        <p class="text-sm text-gray-500 mt-1">培育原生數位 IP，與素人/網紅跨界合作。</p>
+                                    </div>
+                                    <div class="flex-1 bg-white p-4 rounded-xl shadow-md text-center">
+                                        <div class="text-lg font-bold text-[#A95C44]">第三階段</div>
+                                        <p class="font-semibold mt-1">生態系建構期</p>
+                                        <p class="text-sm text-gray-500 mt-1">轉型為創作者平台，開放外部設計師參與。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    product_roadmap: `
+                        <h2 class="text-3xl font-bold text-[#A95C44] mb-6">產品與路線圖</h2>
+                        <div class="space-y-10">
+                            <div>
+                                <h3 class="text-2xl font-semibold mb-4">核心產品：賽季包 (Season Pack)</h3>
+                                <div class="bg-white p-6 rounded-xl shadow-md">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">標準配置 (2D)</h4>
+                                            <ul class="list-disc list-inside text-gray-600 space-y-1">
+                                                <li>Live2D/Spine 角色包</li>
+                                                <li>關鍵時刻動作庫</li>
+                                                <li>OBS/vMix 觸發工具</li>
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-lg mb-2">加值模組</h4>
+                                            <ul class="list-disc list-inside text-gray-600 space-y-1">
+                                                <li>聲音互動 (TTS)</li>
+                                                <li>3D 角色升級</li>
+                                                <li>品牌聯名整合</li>
+                                                <li>粉絲互動玩法</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                             <div>
+                                <h3 class="text-2xl font-semibold mb-4">粉絲互動與未來想像</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-white p-6 rounded-xl shadow-md"><h4 class="font-bold">戰隊應援 PK 戰</h4><p class="text-gray-600">粉絲消耗點數進行應援對決，炒熱氣氛。</p></div>
+                                    <div class="bg-white p-6 rounded-xl shadow-md"><h4 class="font-bold">個人化語音感謝</h4><p class="text-gray-600">高貢獻度粉絲可觸發 TTS 念出 ID 的專屬感謝。</p></div>
+                                    <div class="bg-white p-6 rounded-xl shadow-md"><h4 class="font-bold">AR 互動體驗</h4><p class="text-gray-600">透過手機 App，讓啦啦隊員出現在粉絲身邊合照。</p></div>
+                                    <div class="bg-white p-6 rounded-xl shadow-md"><h4 class="font-bold">數位收藏品</h4><p class="text-gray-600">將賽事傳奇應援時刻製作成限量收藏卡。</p></div>
+                                </div>
+                            </div>
+                             <div>
+                                <h3 class="text-2xl font-semibold mb-4">與遊戲內容深度整合</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-white p-6 rounded-xl shadow-md"><h4 class="font-bold">角色專屬應援</h4><p class="text-gray-600">當遊戲英雄施放關鍵技能時，觸發專屬加油動作。</p></div>
+                                    <div class="bg-white p-6 rounded-xl shadow-md"><h4 class="font-bold">賽事預測互動</h4><p class="text-gray-600">賽前指揮啦啦隊員舉牌預測賽果，增加趣味性。</p></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold mb-4">發展路線圖</h3>
+                                <div class="relative">
+                                    <div class="absolute left-1/2 top-4 bottom-4 w-0.5 bg-[#DDCDBE] hidden md:block transform -translate-x-1/2"></div>
+                                    <div class="space-y-8 md:space-y-0">
+                                        <div class="flex md:justify-end md:pr-8">
+                                            <div class="md:w-5/12 bg-white p-6 rounded-xl shadow-md">
+                                                <p class="text-lg font-bold text-[#A95C44]">Phase A (0–12 週)</p>
+                                                <h4 class="font-semibold text-xl my-1">MVP 市場驗證</h4>
+                                                <p class="text-gray-600">與 1 支啦啦隊合作，產出 2D 賽季包，並與指標夥伴舉辦示範賽事，收集關鍵數據。</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex md:justify-start md:pl-8">
+                                             <div class="md:w-5/12 bg-white p-6 rounded-xl shadow-md">
+                                                <p class="text-lg font-bold text-[#A95C44]">Phase B (3–6 個月)</p>
+                                                <h4 class="font-semibold text-xl my-1">產品擴充與商業化</h4>
+                                                <p class="text-gray-600">擴大權利池至 2-3 支隊伍，導入語音、品牌聯名功能，並上線自動化分潤系統。</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex md:justify-end md:pr-8">
+                                            <div class="md:w-5/12 bg-white p-6 rounded-xl shadow-md">
+                                                <p class="text-lg font-bold text-[#A95C44]">Phase C (6–12 個月)</p>
+                                                <h4 class="font-semibold text-xl my-1">生態系建構</h4>
+                                                <p class="text-gray-600">開發 3D 角色與線下整合，推出白牌方案，並探索全球市場機會。</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    ecosystem: `
+                        <h2 class="text-3xl font-bold text-[#A95C44] mb-6">生態系夥伴</h2>
+                        <p class="text-lg mb-6 text-gray-600">本計畫的成功高度依賴於一個緊密協作的生態系。我們需要從各類夥伴獲取關鍵資源，共同創造價值。</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">上游 IP 夥伴</h3>
+                                <p class="text-gray-600">球團/經紀公司，提供核心的 IP 授權、官方素材與行政配合。</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">下游通路夥伴</h3>
+                                <p class="text-gray-600">電競戰隊/聯賽，提供技術整合場域、即時數據 API 與共同行銷資源。為了實現深度整合，更需要投入專門技術資源，建立緊密的夥伴關係。</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">技術賦能夥伴</h3>
+                                <p class="text-gray-600">如英業達、雲端服務商，提供 AI 基礎設施、技術顧問與應用場景驗證。</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">平台渠道夥伴</h3>
+                                <p class="text-gray-600">如 Twitch/YouTube，提供開發者 API/SDK、事件訂閱接口與金流整合機制。</p>
+                            </div>
+                        </div>
+                    `,
+                    risk_assessment: `
+                        <h2 class="text-3xl font-bold text-[#A95C44] mb-6">風險評估與對策</h2>
+                        <div class="space-y-4">
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">授權風險</h3>
+                                <p class="text-gray-700"><strong>風險：</strong>授權不完整或核心成員異動，影響數位資產的完整性與價值。</p>
+                                <p class="text-gray-600 mt-1"><strong>對策：</strong>法律上確保個人同意書完整性；營運上設計可快速替換的角色模組；合約中納入成員異動後的資產使用權限條款。</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">技術風險</h3>
+                                <p class="text-gray-700"><strong>風險：</strong>直播延遲、系統中斷或雲端渲染失敗。</p>
+                                <p class="text-gray-600 mt-1"><strong>對策：</strong>開發預渲染的備用動畫片段、自動降級畫質策略，以及本機備援方案。</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">輿情風險</h3>
+                                <p class="text-gray-700"><strong>風險：</strong>與 Deepfake 相關的負面聯想或誤解。</p>
+                                <p class="text-gray-600 mt-1"><strong>對策：</strong>在畫面上標註「AI 合成角色」，主動公關溝通，並建立嚴格的內容審核白名單機制。</p>
+                            </div>
+                             <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">競爭風險</h3>
+                                <p class="text-gray-700"><strong>風險：</strong>直播平台或大型遊戲發行商自行開發類似功能。</p>
+                                <p class="text-gray-600 mt-1"><strong>對策：</strong>我們的核心護城河是「跨平台的 IP 權利池」。專注整合最多元的 IP，建立先行者優勢。</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">IP 穩定性風險</h3>
+                                <p class="text-gray-700"><strong>風險：</strong>啦啦隊成員的流動或人氣變化，可能影響數位資產的長期價值。</p>
+                                <p class="text-gray-600 mt-1"><strong>對策：</strong>透過「長期 IP 策略」，逐步增加自有的原生數位 IP 佔比，降低對單一外部 IP 的依賴。</p>
+                            </div>
+                        </div>
+                    `,
+                    kpis: `
+                        <h2 class="text-3xl font-bold text-[#A95C44] mb-6">關鍵績效指標 (MVP 階段)</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                                <h3 class="font-bold text-lg mb-2">互動參與率</h3>
+                                <div class="chart-container mx-auto h-40 w-40"><canvas id="kpi-chart-1"></canvas></div>
+                                <p class="text-sm text-gray-500 mt-2">目標: 5-8%</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                                <h3 class="font-bold text-lg mb-2">互動密度提升</h3>
+                                <div class="chart-container mx-auto h-40 w-40"><canvas id="kpi-chart-2"></canvas></div>
+                                <p class="text-sm text-gray-500 mt-2">目標: >20%</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                                <h3 class="font-bold text-lg mb-2">觀看時長提升</h3>
+                                <div class="chart-container mx-auto h-40 w-40"><canvas id="kpi-chart-3"></canvas></div>
+                                <p class="text-sm text-gray-500 mt-2">目標: >15%</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                                <h3 class="font-bold text-lg mb-2">品牌觸發率</h3>
+                                <div class="chart-container mx-auto h-40 w-40"><canvas id="kpi-chart-4"></canvas></div>
+                                <p class="text-sm text-gray-500 mt-2">目標: >90%</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                                <h3 class="font-bold text-lg mb-2">粉絲應援轉化率</h3>
+                                <div class="chart-container mx-auto h-40 w-40"><canvas id="kpi-chart-5"></canvas></div>
+                                <p class="text-sm text-gray-500 mt-2">目標: 3-5%</p>
+                            </div>
+                        </div>
+                    `,
+                    action_plan: `
+                        <h2 class="text-3xl font-bold text-[#A95C44] mb-6">下一步行動與執行藍圖</h2>
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">財務規劃與定價策略</h3>
+                                <ul class="list-disc list-inside text-gray-600 space-y-1">
+                                    <li>分析成本結構：IP授權、人力、營運開支。</li>
+                                    <li>擬定定價策略：「賽季包」與加值服務定價。</li>
+                                    <li>建立營收與募資預測模型。</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">團隊組建與資源配置</h3>
+                                <ul class="list-disc list-inside text-gray-600 space-y-1">
+                                    <li>啟動核心團隊招募計畫。</li>
+                                    <li>界定內外部合作夥伴分工模式。</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-md">
+                                <h3 class="font-bold text-xl mb-2">市場進入策略</h3>
+                                <ul class="list-disc list-inside text-gray-600 space-y-1">
+                                    <li>鎖定首批目標客戶並建立名單。</li>
+                                    <li>設計銷售說帖與初期合作方案。</li>
+                                    <li>規劃市場曝光管道與推廣計畫。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `
+                },
+                kpiData: [
+                    { id: 'kpi-chart-1', label: '互動參與率', value: 6.5, target: 8, color: '#6B8A91' },
+                    { id: 'kpi-chart-2', label: '互動密度提升', value: 25, target: 100, color: '#A95C44' },
+                    { id: 'kpi-chart-3', label: '觀看時長提升', value: 18, target: 100, color: '#6B8A91' },
+                    { id: 'kpi-chart-4', label: '品牌觸發率', value: 92, target: 100, color: '#A95C44' },
+                    { id: 'kpi-chart-5', label: '粉絲應援轉化率', value: 4, target: 5, color: '#6B8A91' },
+                ]
+            };
+
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+            const contentContainer = document.getElementById('content-container');
+            let charts = {};
+
+            const createChart = (kpi) => {
+                const ctx = document.getElementById(kpi.id)?.getContext('2d');
+                if (!ctx) return;
+
+                if (charts[kpi.id]) {
+                    charts[kpi.id].destroy();
+                }
+
+                charts[kpi.id] = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        datasets: [{
+                            data: [kpi.value, Math.max(0, kpi.target - kpi.value)],
+                            backgroundColor: [kpi.color, '#E5E7EB'],
+                            borderColor: ['#FDFBF6'],
+                            borderWidth: 4,
+                            circumference: 180,
+                            rotation: 270,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            tooltip: { enabled: false },
+                            legend: { display: false }
+                        }
+                    },
+                    plugins: [{
+                        id: 'doughnut-center-text',
+                        beforeDraw: function(chart) {
+                            const {width, height, ctx} = chart;
+                            ctx.restore();
+                            const fontSize = (height / 114).toFixed(2);
+                            ctx.font = `bold ${fontSize}em sans-serif`;
+                            ctx.textBaseline = 'middle';
+                            ctx.fillStyle = kpi.color;
+
+                            const text = `${kpi.value}%`;
+                            const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                            const textY = height / 1.5;
+
+                            ctx.fillText(text, textX, textY);
+                            ctx.save();
+                        }
+                    }]
+                });
+            };
+
+            const renderContent = (sectionId) => {
+                contentContainer.innerHTML = appData.content[sectionId];
+                
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.toggle('active', link.dataset.section === sectionId);
+                });
+                mobileNav.value = sectionId;
+
+                if (sectionId === 'kpis') {
+                    appData.kpiData.forEach(kpi => createChart(kpi));
+                }
+            };
+
+            appData.sections.forEach(section => {
+                const navLink = document.createElement('a');
+                navLink.href = '#';
+                navLink.className = 'nav-link p-4 rounded-lg text-lg';
+                navLink.dataset.section = section.id;
+                navLink.innerHTML = `<span class="mr-3">${section.icon}</span> ${section.title}`;
+                navLink.onclick = (e) => {
+                    e.preventDefault();
+                    renderContent(section.id);
+                };
+                desktopNav.appendChild(navLink);
+
+                const option = document.createElement('option');
+                option.value = section.id;
+                option.textContent = section.title;
+                mobileNav.appendChild(option);
+            });
+            
+            mobileNav.onchange = () => renderContent(mobileNav.value);
+
+            renderContent('overview');
+        });
+    </script>
+</body>
+</html>
